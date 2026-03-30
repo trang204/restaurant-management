@@ -1,31 +1,29 @@
 
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
+import express from 'express'
+import cors from 'cors'
+import dotenv from 'dotenv'
 
-import authRoutes from "./routes/auth.routes.js";
-import userRoutes from "./routes/user.routes.js";
-import tableRoutes from "./routes/table.routes.js";
-import bookingRoutes from "./routes/booking.routes.js";
+import { notFound } from './middleware/notFound.js'
+import { errorHandler } from './middleware/errorHandler.js'
+import routes from './routes/index.js'
+import { ok } from './utils/response.js'
 
-dotenv.config();
+dotenv.config()
 
-const app = express();
+export function createServer() {
+  const app = express()
 
-app.use(cors());
-app.use(express.json());
+  app.use(cors())
+  app.use(express.json())
 
-// routes
-app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/tables", tableRoutes);
-app.use("/api/bookings", bookingRoutes);
+  app.get('/health', (req, res) => {
+    return ok(res, { service: 'luxeat-api', status: 'ok' })
+  })
 
-app.get("/", (req, res) => {
-  res.send("Luxeat API running...");
-});
+  app.use('/api', routes)
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+  app.use(notFound)
+  app.use(errorHandler)
+
+  return app
+}
